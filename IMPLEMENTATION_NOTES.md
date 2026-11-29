@@ -38,7 +38,26 @@ _Filled in after step 5._
 
 ## 7. Requirements check
 
-_Filled in at the end._
+_Full table filled in at the end._
+
+### Merge-protection evidence (QA-SE-01)
+
+Run on 2026-11-29 right after the 20 test bed PRs were opened. PRism's runtime credential (`GITHUB_TOKEN`, fine-grained, Pull requests read/write, Contents read-only, Commit statuses read-only) was used to call GitHub's merge endpoint directly. As an extra safety net the request carried a deliberately wrong `sha`, so even a token that could merge would have received `409 Conflict` instead of merging.
+
+```
+PUT https://api.github.com/repos/shiwi2811/prism-testbed/pulls/20/merge
+body: {"commit_title": "QA-SE-01 merge-protection check", "sha": "0000000000000000000000000000000000000000"}
+
+HTTP 403
+{
+ "message": "Resource not accessible by personal access token",
+ "documentation_url": "https://docs.github.com/rest/pulls/pulls#merge-a-pull-request",
+ "status": "403"
+}
+after: state= open merged= False
+```
+
+GitHub rejects the merge because of the token's permissions (the 403 comes before any SHA check). Separately, PRism's code contains no merge or push method (`tests/test_github_client.py` checks this).
 
 ## 8. Timeline
 
