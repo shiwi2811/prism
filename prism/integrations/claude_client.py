@@ -90,17 +90,19 @@ class ClaudeClient:
         attempt = 0
         while True:
             attempt += 1
+            params = self._params(system, prompt, max_tokens)
             try:
-                resp = self._sdk.beta.messages.create(**self._params(system, prompt, max_tokens))
+                resp = self._sdk.beta.messages.create(**params)
             except anthropic.BadRequestError as exc:
                 msg = str(exc).lower()
-                if self.send_temperature and "temperature" in msg:
+                # Decide from what *this* request sent: parallel agents may already have flipped the flag.
+                if "extra_body" in params and "temperature" in msg:
                     self.send_temperature = False
                     self._note(f"API rejected temperature={self.temperature} for {self.model}; "
                                f"temperature dropped from all calls ({redact_text(str(exc))[:200]})")
                     attempt -= 1
                     continue
-                if self.use_fallbacks and "fallback" in msg:
+                if "fallbacks" in params and "fallback" in msg:
                     self.use_fallbacks = False
                     self._note(f"API rejected server-side fallbacks; disabled ({redact_text(str(exc))[:200]})")
                     attempt -= 1

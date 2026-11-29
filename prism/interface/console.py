@@ -35,6 +35,12 @@ def show_result(message: str, ok: bool = True) -> None:
     (st.success if ok else st.error)(message)
 
 
+def open_draft(draft_id: str) -> None:
+    """Button callback: runs before the rerun, so it may change the page selector's state."""
+    st.session_state["draft_id"] = draft_id
+    st.session_state["page"] = "Draft review"
+
+
 # ------------------------------------------------------------------ pages
 def page_start() -> None:
     st.header("Start review")
@@ -84,7 +90,7 @@ def page_runs() -> None:
         [{"run": r["run_id"], "PR": r["pr_number"], "status": f"{STATUS_ICON.get(r['status'], '')} {r['status']}",
           "created": r["created_at"], "tokens": r["input_tokens"] + r["output_tokens"], "time (s)": r["duration_s"]}
          for r in runs],
-        hide_index=True, use_container_width=True,
+        hide_index=True, width="stretch",
     )
     ids = [r["run_id"] for r in runs]
     default = ids.index(st.session_state["run_id"]) if st.session_state.get("run_id") in ids else 0
@@ -103,10 +109,7 @@ def page_runs() -> None:
     if run["status"] == "IN_REVIEW":
         st.info("Review in progress. This page refreshes every 5 seconds.")
     if run.get("draft_id"):
-        if st.button("Open draft review", type="primary"):
-            st.session_state["draft_id"] = run["draft_id"]
-            st.session_state["page"] = "Draft review"
-            st.rerun()
+        st.button("Open draft review", type="primary", on_click=open_draft, args=(run["draft_id"],))
 
     st.subheader("Trace timeline")
     if tr.get("error"):
@@ -203,6 +206,6 @@ def page_draft() -> None:
 PAGES = {"Start review": page_start, "Runs": page_runs, "Draft review": page_draft}
 st.sidebar.title("🔎 PRism")
 st.sidebar.caption(f"API: {API}")
-page = st.sidebar.radio("Page", list(PAGES), index=list(PAGES).index(st.session_state.get("page", "Start review")))
-st.session_state["page"] = page
+st.session_state.setdefault("page", "Start review")
+page = st.sidebar.radio("Page", list(PAGES), key="page")
 PAGES[page]()

@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Annotated, TypedDict
 
+import anthropic
 from langgraph.graph import END, START, StateGraph
 
 from prism.agents.aggregator import Aggregator
@@ -32,6 +33,7 @@ from prism.domain import (
 )
 from prism.integrations.claude_client import ClaudeClient, ClaudeUnavailable, Completion
 from prism.orchestration.orchestrator import Orchestrator, OutputInvalid, estimate_tokens
+from prism.persistence.redact import redact_text
 from prism.persistence.trace_logger import TraceLogger
 from prism.verification.evidence_verifier import EvidenceVerifier
 
@@ -267,8 +269,10 @@ class ReviewWorkflow:
             for attempt in (1, 2):
                 try:
                     completion, prompt = agent.review(chunk, tool_results, pr.title, attempt_feedback)
-                except ClaudeUnavailable as exc:
-                    reason = f"{agent.name}: Claude API unavailable ({exc})"
+                except (ClaudeUnavailable, anthropic.APIError) as exc:
+                    # One agent's API failure escalates the run but must not stop the other agents.
+                    kind = "unavailable" if isinstance(exc, ClaudeUnavailable) else f"error {exc.__class__.__name__}"
+                    reason = f"{agent.name}: Claude API {kind} ({redact_text(str(exc))[:300]})"
                     emit("escalate", agent=agent.name, reason=reason)
                     escalations.append(reason)
                     break

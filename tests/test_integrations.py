@@ -127,3 +127,19 @@ def test_non_retryable_errors_are_raised():
     sdk = ScriptedSDK(_status_error(anthropic.BadRequestError, 400, "max_tokens too large"))
     with pytest.raises(anthropic.BadRequestError):
         ClaudeClient("k", "m", sdk=sdk).complete("s", "p")
+
+
+def test_parallel_requests_that_sent_temperature_are_retried_after_flag_flips():
+    """Regression: 4 agents call in parallel; a request built before the flag flipped must still be retried."""
+    sdk = ScriptedSDK(_status_error(anthropic.BadRequestError, 400, "temperature: Extra inputs are not permitted"), _response("ok"))
+    client = ClaudeClient("k", "claude-sonnet-5-5", temperature=0, sdk=sdk, backoff=0)
+    client.send_temperature = True
+    original = client._params
+
+    def params_then_flip(*a, **k):
+        p = original(*a, **k)
+        client.send_temperature = False  # another thread flipped it after this request was built
+        return p
+
+    client._params = params_then_flip
+    assert client.complete("s", "p").text == "ok"
