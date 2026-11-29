@@ -1,0 +1,221 @@
+{
+  "repo": "shiwi2811/prism-testbed",
+  "defects": [
+    {
+      "pr_number": 1,
+      "branch": "feature/search-by-tag",
+      "file": "app/search.py",
+      "line_start": 44,
+      "line_end": 45,
+      "category": "security",
+      "description": "SQL injection: the tag query parameter is interpolated into the SQL string with an f-string instead of a bound parameter."
+    },
+    {
+      "pr_number": 1,
+      "branch": "feature/search-by-tag",
+      "file": "app/search.py",
+      "line_start": 41,
+      "line_end": 43,
+      "category": "test_quality",
+      "description": "Untested error branch: the tag-too-long 400 path has no test; the new test only covers the happy path."
+    },
+    {
+      "pr_number": 2,
+      "branch": "feature/webhook-signing",
+      "file": "app/integrations.py",
+      "line_start": 8,
+      "line_end": 8,
+      "category": "security",
+      "description": "Hard-coded secret: an admin API password is committed in source instead of read from the environment."
+    },
+    {
+      "pr_number": 3,
+      "branch": "feature/import-preferences",
+      "file": "app/preferences.py",
+      "line_start": 36,
+      "line_end": 36,
+      "category": "security",
+      "description": "Unsafe deserialization: user-supplied data is passed to pickle.loads, which can execute arbitrary code."
+    },
+    {
+      "pr_number": 4,
+      "branch": "feature/admin-users",
+      "file": "app/admin.py",
+      "line_start": 25,
+      "line_end": 30,
+      "category": "security",
+      "description": "Missing authorization: the delete-user endpoint has no login_required or admin check, so anyone can delete any user."
+    },
+    {
+      "pr_number": 5,
+      "branch": "feature/db-backup",
+      "file": "app/backup.py",
+      "line_start": 33,
+      "line_end": 33,
+      "category": "security",
+      "description": "Shell injection: the user-controlled backup name is interpolated into a shell command run with shell=True."
+    },
+    {
+      "pr_number": 6,
+      "branch": "feature/notification-rules",
+      "file": "app/notify.py",
+      "line_start": 4,
+      "line_end": 18,
+      "category": "maintainability",
+      "description": "Deep nesting: should_notify nests conditionals and a loop 8 levels deep; guard clauses would flatten it."
+    },
+    {
+      "pr_number": 7,
+      "branch": "feature/csv-export",
+      "file": "app/export.py",
+      "line_start": 34,
+      "line_end": 44,
+      "category": "maintainability",
+      "description": "Duplicated code: export_users_csv repeats the body of export_notes_csv line for line; a shared write_csv helper should be extracted."
+    },
+    {
+      "pr_number": 8,
+      "branch": "feature/profile-stats",
+      "file": "app/stats.py",
+      "line_start": 10,
+      "line_end": 67,
+      "category": "maintainability",
+      "description": "Very long function: user_stats is about 60 lines and computes nine unrelated statistics in one body; it should be split into small helpers."
+    },
+    {
+      "pr_number": 9,
+      "branch": "refactor/text-helpers",
+      "file": "app/utils/text.py",
+      "line_start": 25,
+      "line_end": 25,
+      "category": "maintainability",
+      "description": "Dead code: the statement after `return` in slugify can never run."
+    },
+    {
+      "pr_number": 9,
+      "branch": "refactor/text-helpers",
+      "file": "app/utils/text.py",
+      "line_start": 28,
+      "line_end": 33,
+      "category": "maintainability",
+      "description": "Dead code: _legacy_normalize is never called anywhere."
+    },
+    {
+      "pr_number": 10,
+      "branch": "feature/login-rate-limit",
+      "file": "app/utils/ratelimit.py",
+      "line_start": 4,
+      "line_end": 15,
+      "category": "maintainability",
+      "description": "Unclear naming: the limiter uses names like _d, chk, k, n, w, t, x and y that do not say what they hold."
+    },
+    {
+      "pr_number": 11,
+      "branch": "feature/archive-notes",
+      "file": "app/notes.py",
+      "line_start": 37,
+      "line_end": 51,
+      "category": "test_quality",
+      "description": "New code without tests: the archive endpoint (including its not-found branch) has no test."
+    },
+    {
+      "pr_number": 12,
+      "branch": "test/pagination-edge-cases",
+      "file": "tests/test_pagination.py",
+      "line_start": 20,
+      "line_end": 21,
+      "category": "test_quality",
+      "description": "Test with no assertions: test_page_bounds_large_page calls page_bounds but never checks the result."
+    },
+    {
+      "pr_number": 13,
+      "branch": "feature/email-change-tokens",
+      "file": "app/utils/tokens.py",
+      "line_start": 29,
+      "line_end": 30,
+      "category": "test_quality",
+      "description": "Untested error branch: the token-expired path is never exercised by the tests (only the valid and bad-signature cases are)."
+    },
+    {
+      "pr_number": 14,
+      "branch": "feature/slug-max-length",
+      "file": "tests/test_slug.py",
+      "line_start": 9,
+      "line_end": 13,
+      "category": "test_quality",
+      "description": "Test that always passes: the assertion is wrapped in try/except AssertionError, so it can never fail (and the expected value is wrong)."
+    },
+    {
+      "pr_number": 15,
+      "branch": "feature/import-notes-json",
+      "file": "app/importer.py",
+      "line_start": 13,
+      "line_end": 14,
+      "category": "test_quality",
+      "description": "Untested error branch: the missing-title/body ValueError is never triggered by any test."
+    },
+    {
+      "pr_number": 15,
+      "branch": "feature/import-notes-json",
+      "file": "tests/test_importer.py",
+      "line_start": 16,
+      "line_end": 17,
+      "category": "test_quality",
+      "description": "Test with no assertions: test_parse_empty_list never checks that an empty list is returned."
+    },
+    {
+      "pr_number": 16,
+      "branch": "feature/search-authors",
+      "file": "app/search.py",
+      "line_start": 28,
+      "line_end": 29,
+      "category": "performance",
+      "description": "Query inside a loop (N+1): one users query runs per search result; a JOIN in the main query would fetch authors at once."
+    },
+    {
+      "pr_number": 17,
+      "branch": "feature/related-notes",
+      "file": "app/related.py",
+      "line_start": 13,
+      "line_end": 18,
+      "category": "performance",
+      "description": "Quadratic algorithm: every note is compared with every other note, with list membership checks inside the double loop; an index from tag to note ids would be linear."
+    },
+    {
+      "pr_number": 18,
+      "branch": "feature/banned-words",
+      "file": "app/moderation.py",
+      "line_start": 7,
+      "line_end": 9,
+      "category": "performance",
+      "description": "Repeated file reads: is_banned re-opens and re-parses banned_words.txt for every word checked; the list should be loaded once."
+    },
+    {
+      "pr_number": 19,
+      "branch": "feature/my-notes",
+      "file": "app/notes.py",
+      "line_start": 45,
+      "line_end": 48,
+      "category": "performance",
+      "description": "Loading unbounded results: every note of the user is fetched with fetchall() and paginated in Python instead of using LIMIT/OFFSET (and COUNT) in SQL."
+    },
+    {
+      "pr_number": 20,
+      "branch": "feature/weekly-digest",
+      "file": "app/digest.py",
+      "line_start": 19,
+      "line_end": 20,
+      "category": "performance",
+      "description": "Query inside a loop: one COUNT query runs per user; a single GROUP BY query would return all counts."
+    },
+    {
+      "pr_number": 20,
+      "branch": "feature/weekly-digest",
+      "file": "app/digest.py",
+      "line_start": 7,
+      "line_end": 11,
+      "category": "performance",
+      "description": "Quadratic algorithm: rank is an insertion sort with list.insert, O(n^2); sorted(..., key=...) is O(n log n)."
+    }
+  ]
+}
