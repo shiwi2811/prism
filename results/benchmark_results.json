@@ -1,0 +1,2227 @@
+{
+  "meta": {
+    "date": "2026-11-29T20:12:23+00:00",
+    "bench_id": "bench_1795982933",
+    "model": "claude-sonnet-5-5",
+    "effort": "medium",
+    "prs": 20,
+    "runs": 1,
+    "temperature_note": "0.0 requested; rejected by the API, so not sent",
+    "answer_key_sha256": "65a1b1dfb6cc65d9b37576ede54245702a717a9167757f1c74cc5012be8e3910",
+    "max_bench_usd": 8.0,
+    "aborted": null,
+    "claude_notes": [
+      "API rejected temperature=0.0 for claude-sonnet-5-5; temperature dropped from all calls (Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'temperature: Extra inputs are not permitted'}, 'request_id': 'req_011ChXpo1r2qYQFRXZrznNVT'})"
+    ],
+    "actual_spend_usd": 0.4932
+  },
+  "configs": {
+    "baseline": {
+      "prs": 20,
+      "true_positives": 22,
+      "false_positives": 22,
+      "duplicates": 12,
+      "missed_defects": 2,
+      "total_defects": 24,
+      "precision": 0.5,
+      "recall": 0.917,
+      "recall_by_category": {
+        "security": 1.0,
+        "maintainability": 1.0,
+        "test_quality": 0.714,
+        "performance": 1.0
+      },
+      "defects_by_category": {
+        "security": 5,
+        "maintainability": 6,
+        "test_quality": 7,
+        "performance": 6
+      },
+      "median_review_s": 2.8,
+      "max_review_s": 7.8,
+      "input_tokens": 24798,
+      "output_tokens": 8716,
+      "total_tokens": 33514,
+      "estimated_cost_usd": 0.1368,
+      "escalated_runs": 0
+    },
+    "team": {
+      "prs": 20,
+      "true_positives": 24,
+      "false_positives": 11,
+      "duplicates": 18,
+      "missed_defects": 0,
+      "total_defects": 24,
+      "precision": 0.686,
+      "recall": 1.0,
+      "recall_by_category": {
+        "security": 1.0,
+        "maintainability": 1.0,
+        "test_quality": 1.0,
+        "performance": 1.0
+      },
+      "defects_by_category": {
+        "security": 5,
+        "maintainability": 6,
+        "test_quality": 7,
+        "performance": 6
+      },
+      "median_review_s": 6.2,
+      "max_review_s": 9.2,
+      "input_tokens": 103788,
+      "output_tokens": 14890,
+      "total_tokens": 118678,
+      "estimated_cost_usd": 0.3565,
+      "escalated_runs": 0
+    }
+  },
+  "per_pr": [
+    {
+      "pr_number": 1,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 1,
+      "fp": 1,
+      "duplicates": 0,
+      "missed": 1,
+      "defects": 2,
+      "duration_s": 2.45,
+      "input_tokens": 1141,
+      "output_tokens": 350,
+      "cost_usd": 0.0058,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/search.py",
+          "line": 44,
+          "category": "security",
+          "severity": "high",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    sql = f\"SELECT id, title, tags FROM notes WHERE tags LIKE '%{tag}%' ORDER BY id DESC\"",
+          "message": "User-supplied `tag` is interpolated directly into the SQL string, which allows SQL injection. Use a parameterized query: `execute(\"... WHERE tags LIKE ?\", (f\"%{tag}%\",))`, and escape LIKE wildcards if needed.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "tests/test_search_notes.py",
+          "line": 45,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "def test_search_by_tag(logged_in):",
+          "message": "Only the happy path is tested. There are no tests for the too-long tag 400 response, an empty or missing tag, or special characters such as quotes, so the injection and validation paths are untested. Add tests for those cases.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 2,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 3,
+      "tp": 1,
+      "fp": 2,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 2.63,
+      "input_tokens": 1289,
+      "output_tokens": 410,
+      "cost_usd": 0.0067,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/integrations.py",
+          "line": 8,
+          "category": "security",
+          "severity": "high",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "ADMIN_API_PASSWORD = \"Adm1n-Pa55w0rd-2026\"",
+          "message": "A hardcoded admin password is committed to source control. Load it from an environment variable or secret store and rotate the exposed credential.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/integrations.py",
+          "line": 13,
+          "category": "security",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    key = (secret or WEBHOOK_SECRET).encode()",
+          "message": "WEBHOOK_SECRET defaults to an empty string, so signing silently uses an empty key when the env var is unset, making signatures forgeable. Raise an error if no secret is configured.",
+          "label": "false_positive"
+        },
+        {
+          "file": "app/integrations.py",
+          "line": 25,
+          "category": "security",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    return {\"Authorization\": f\"Basic admin:{ADMIN_API_PASSWORD}\"}",
+          "message": "HTTP Basic auth requires base64-encoding of 'user:password', so this header is malformed and sends the credential in a non-standard form. Build it with base64.b64encode and use a configured credential.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 3,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 3,
+      "tp": 1,
+      "fp": 1,
+      "duplicates": 1,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 2.96,
+      "input_tokens": 1352,
+      "output_tokens": 416,
+      "cost_usd": 0.0069,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/preferences.py",
+          "line": 36,
+          "category": "security",
+          "severity": "high",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    prefs = pickle.loads(base64.b64decode(blob))",
+          "message": "Unpickling user-supplied data allows arbitrary code execution. The export format is JSON, so decode the blob with json.loads and validate the keys and value types.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/preferences.py",
+          "line": 37,
+          "category": "maintainability",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    session[\"prefs\"] = {k: v for k, v in prefs.items() if k in DEFAULTS}",
+          "message": "Only the keys are filtered; values are not validated, and a non-dict payload raises an unhandled exception (500). Validate that prefs is a dict and check each value's type and range, returning 400 on bad input.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "tests/test_preferences.py",
+          "line": 10,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    assert logged_in.get(\"/preferences/export\").get_json()[\"blob\"]",
+          "message": "The import endpoint has no tests: no export/import round trip, no malformed blob, and no malicious payload. Add tests for these, including rejection of invalid input.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 4,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 1,
+      "fp": 1,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 2.85,
+      "input_tokens": 1252,
+      "output_tokens": 309,
+      "cost_usd": 0.0056,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/admin.py",
+          "line": 26,
+          "category": "security",
+          "severity": "high",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "def delete_user(user_id):",
+          "message": "The DELETE endpoint has no @login_required and no is_admin check, so any unauthenticated caller can delete any user and their notes. Add @login_required and the same admin check used in list_users, ideally in a shared decorator.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "tests/test_admin.py",
+          "line": 6,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    assert client.get(\"/admin/users\").status_code == 401",
+          "message": "Tests cover only the list endpoint's rejection paths. There is no test for the admin success path or for the delete endpoint, which is where the missing authorization would have been caught. Add tests for admin listing and for delete (unauthenticated, non-admin, admin).",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 5,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 4,
+      "tp": 1,
+      "fp": 1,
+      "duplicates": 2,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 4.45,
+      "input_tokens": 1263,
+      "output_tokens": 599,
+      "cost_usd": 0.0085,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/backup.py",
+          "line": 33,
+          "category": "security",
+          "severity": "high",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    subprocess.run(f\"sqlite3 {current_app.config['DATABASE']} .dump > {target}\", shell=True, check=True)",
+          "message": "A shell command is built from the user-supplied `name` (via `target`) and run with shell=True, which allows command injection. Avoid the shell: run `sqlite3` with an argument list and write to the file via stdout, or use the sqlite3 module's `iterdump()`.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/backup.py",
+          "line": 32,
+          "category": "security",
+          "severity": "high",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    target = os.path.join(backup_dir(), f\"{name}.sql\")",
+          "message": "The user-controlled `name` is not validated, so values like `../../x` or absolute paths allow path traversal and writing files outside the backup directory. Validate against a strict regex or use a generated filename, and verify the resolved path stays inside backup_dir().",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "app/backup.py",
+          "line": 34,
+          "category": "security",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    return jsonify(path=target), 201",
+          "message": "The response exposes the absolute server filesystem path. Return only the backup filename.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "tests/test_backup.py",
+          "line": 3,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    assert logged_in.get(\"/admin/backups\").status_code == 403",
+          "message": "Only the forbidden case is tested. There are no tests for admin success, unauthenticated access, backup creation, listing, or malicious names, so the injection and traversal bugs would go unnoticed.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 6,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 1,
+      "fp": 1,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 2.82,
+      "input_tokens": 1187,
+      "output_tokens": 281,
+      "cost_usd": 0.0052,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/notify.py",
+          "line": 6,
+          "category": "maintainability",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    if settings:",
+          "message": "should_notify nests seven levels deep, which makes the rules hard to read and extend, and the muted check is duplicated in two branches. Use early-return guard clauses and evaluate the muted check once.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "tests/test_notify.py",
+          "line": 11,
+          "category": "test_quality",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "def test_no_notify_when_muted_or_own_note():",
+          "message": "This test bundles four distinct scenarios (muted, own note, non-matching tag, empty settings) into one function, and the name covers only two of them. A failure on an early assert hides the rest, so split it into separate tests.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 7,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 6,
+      "tp": 1,
+      "fp": 4,
+      "duplicates": 1,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 5.82,
+      "input_tokens": 1628,
+      "output_tokens": 852,
+      "cost_usd": 0.0118,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/export.py",
+          "line": 23,
+          "category": "security",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "        writer.writerow([row[\"id\"], row[\"title\"], row[\"tags\"], row[\"created_at\"]])",
+          "message": "User-controlled title and tags are written to the CSV unsanitized, which allows CSV/formula injection when the file is opened in a spreadsheet. Prefix values starting with =, +, -, @, tab or CR with a single quote before writing.",
+          "label": "false_positive"
+        },
+        {
+          "file": "app/export.py",
+          "line": 41,
+          "category": "security",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "        writer.writerow([row[\"id\"], row[\"username\"], row[\"email\"], row[\"created_at\"]])",
+          "message": "User-controlled username and email are written unsanitized, so a malicious account can inject spreadsheet formulas into an admin's export. Neutralize values with leading formula characters before writing.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/export.py",
+          "line": 24,
+          "category": "performance",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    response = Response(buffer.getvalue(), mimetype=\"text/csv\")",
+          "message": "The entire result set is fetched with fetchall and buffered in memory before sending, which will not scale for large exports. Stream rows with a generator and a streaming Response.",
+          "label": "false_positive"
+        },
+        {
+          "file": "app/export.py",
+          "line": 37,
+          "category": "maintainability",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    buffer = io.StringIO()",
+          "message": "The CSV building and response code is duplicated between the two export endpoints. Extract a helper such as _csv_response(filename, header, rows).",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "tests/test_export.py",
+          "line": 5,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    assert resp.data.decode().splitlines()[1].endswith(\",A,,\") is False",
+          "message": "This assertion checks that a row does NOT end with a particular string, so it proves almost nothing and is confusing. Assert the exact expected row or parse the CSV and compare fields.",
+          "label": "false_positive"
+        },
+        {
+          "file": "tests/test_export.py",
+          "line": 9,
+          "category": "test_quality",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "def test_export_users_forbidden(logged_in):",
+          "message": "There is no test for the admin success path of users.csv, for unauthenticated access, or for isolation of notes between users. Add tests covering these cases.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 8,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 4,
+      "tp": 1,
+      "fp": 1,
+      "duplicates": 2,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 3.92,
+      "input_tokens": 2109,
+      "output_tokens": 604,
+      "cost_usd": 0.0103,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/stats.py",
+          "line": 10,
+          "category": "maintainability",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "def user_stats(user_id):",
+          "message": "This function computes every statistic in one ~57-line body with repeated loops and an early-return duplicate of the default dict. Split it into small helpers (tag stats, word stats, date range) and compute the stats in a single pass.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/stats.py",
+          "line": 14,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "\"SELECT title, body, tags, created_at FROM notes WHERE user_id = ? ORDER BY created_at\", (user_id,)",
+          "message": "Loads every note body into memory with fetchall on each request just to count words and tags. Compute aggregates in SQL or iterate the cursor, and cache or limit the results for users with many notes.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "app/stats.py",
+          "line": 45,
+          "category": "maintainability",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "if count > top_count or (count == top_count and top_tag is not None and tag < top_tag):",
+          "message": "The tie-break condition is convoluted and hard to read. Replace it with `max(tag_counts.items(), key=lambda kv: (kv[1], -ord...))` or sort by `(-count, tag)` and take the first.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "tests/test_stats.py",
+          "line": 7,
+          "category": "test_quality",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "def test_stats_counts(logged_in):",
+          "message": "Tests do not cover untagged notes, tie-breaking for top_tag, average calculations, first/last timestamps, or per-user isolation and unauthenticated access. Add tests for these cases.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 9,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 4,
+      "tp": 2,
+      "fp": 1,
+      "duplicates": 1,
+      "missed": 0,
+      "defects": 2,
+      "duration_s": 3.24,
+      "input_tokens": 904,
+      "output_tokens": 490,
+      "cost_usd": 0.0067,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/utils/text.py",
+          "line": 25,
+          "category": "maintainability",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    slug = slug.replace(\"--\", \"-\")",
+          "message": "This line follows the `return` statement, so it is unreachable dead code. The regex already collapses runs of non-alphanumerics, so the line is also redundant; remove it.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/utils/text.py",
+          "line": 28,
+          "category": "maintainability",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "def _legacy_normalize(raw):",
+          "message": "This private helper is not used anywhere in the PR and is described as a leftover from the prototype. Delete the dead code rather than keeping it.",
+          "label": "true_positive",
+          "defect": 1
+        },
+        {
+          "file": "app/utils/text.py",
+          "line": 31,
+          "category": "performance",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    while \"  \" in cleaned:",
+          "message": "Repeatedly scanning and replacing in a loop is quadratic for long runs of spaces. Use `\" \".join(raw.split())` instead.",
+          "label": "duplicate",
+          "defect": 1
+        },
+        {
+          "file": "tests/test_text_more.py",
+          "line": 4,
+          "category": "test_quality",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "def test_word_count():",
+          "message": "The test covers only basic input and None. It omits the empty string, whitespace-only input, and tabs/newlines, which are the edge cases for word_count.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 10,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 6,
+      "tp": 1,
+      "fp": 1,
+      "duplicates": 4,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 5.8,
+      "input_tokens": 904,
+      "output_tokens": 880,
+      "cost_usd": 0.0106,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/utils/ratelimit.py",
+          "line": 4,
+          "category": "maintainability",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "_d = {}",
+          "message": "Module-level mutable dict with a cryptic name is shared global state, not thread-safe, and never evicts keys, so memory grows unbounded with distinct keys. Use a descriptive name, add a lock, and prune empty or expired keys (or encapsulate in a class).",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/utils/ratelimit.py",
+          "line": 7,
+          "category": "maintainability",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "def chk(k, n, w, t=None):",
+          "message": "Function and parameter names (chk, k, n, w, t) are cryptic and there is no docstring explaining semantics. Rename to e.g. is_allowed(key, limit, window_seconds, now=None) and document it.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "app/utils/ratelimit.py",
+          "line": 8,
+          "category": "maintainability",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    t = t or time.time()",
+          "message": "Using `or` treats t=0 as missing and falls back to the current time; use `if t is None`. Also time.time() is not monotonic, so clock adjustments can break the window; prefer time.monotonic().",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "app/utils/ratelimit.py",
+          "line": 9,
+          "category": "security",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    x = [y for y in _d.get(k, []) if t - y < w]",
+          "message": "Entries for keys are only pruned when that same key is checked, and the store is unbounded, so an attacker rotating keys (e.g. spoofed IPs) can exhaust memory. Add periodic eviction or a cap on tracked keys.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "app/utils/ratelimit.py",
+          "line": 14,
+          "category": "maintainability",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    _d[k] = x",
+          "message": "Read-modify-write on the shared dict without a lock is a race under threaded servers, allowing concurrent requests to exceed the limit. Guard the check/update with a threading.Lock.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "tests/test_ratelimit.py",
+          "line": 14,
+          "category": "test_quality",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    assert ratelimit.chk(\"ip\", 1, 10, t=111)",
+          "message": "Tests miss edge cases: the exact window boundary, independent keys, and rejected attempts not extending the block. Add tests for those behaviors.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 11,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 0,
+      "tp": 0,
+      "fp": 0,
+      "duplicates": 0,
+      "missed": 1,
+      "defects": 1,
+      "duration_s": 1.42,
+      "input_tokens": 891,
+      "output_tokens": 9,
+      "cost_usd": 0.0019,
+      "escalated": false,
+      "excluded": false,
+      "labelled": []
+    },
+    {
+      "pr_number": 12,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 1,
+      "tp": 1,
+      "fp": 0,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 2.04,
+      "input_tokens": 860,
+      "output_tokens": 153,
+      "cost_usd": 0.0033,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "tests/test_pagination.py",
+          "line": 21,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    page_bounds(10_000, 10, 50)",
+          "message": "test_page_bounds_large_page calls page_bounds but asserts nothing, so it can never fail on wrong output. Assert the expected (offset, limit) tuple, e.g. (99990, 10).",
+          "label": "true_positive",
+          "defect": 0
+        }
+      ]
+    },
+    {
+      "pr_number": 13,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 4,
+      "tp": 1,
+      "fp": 3,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 4.66,
+      "input_tokens": 1184,
+      "output_tokens": 639,
+      "cost_usd": 0.0088,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/utils/tokens.py",
+          "line": 14,
+          "category": "security",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    payload = json.dumps({\"u\": user_id, \"e\": email, \"t\": int(now or time.time())}).encode()",
+          "message": "The token does not bind a purpose or audience, so a token signed with the same secret for another feature could be accepted for email change, and the old email is not included. Add a purpose/salt field (or derive a separate key) and verify it on read.",
+          "label": "false_positive"
+        },
+        {
+          "file": "app/utils/tokens.py",
+          "line": 28,
+          "category": "maintainability",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    age = int(now or time.time()) - data[\"t\"]",
+          "message": "Using `now or time.time()` treats now=0 as unset; use `now if now is not None else time.time()`. Same pattern is in make_token.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/utils/tokens.py",
+          "line": 23,
+          "category": "maintainability",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    except ValueError as exc:",
+          "message": "base64 decoding of bad input can raise binascii.Error (a ValueError subclass, fine), but the later json.loads and data[\"t\"] lookups are unguarded, so malformed-but-signed payloads raise JSONDecodeError/KeyError rather than the documented ValueError. Wrap parsing and key access and raise ValueError consistently.",
+          "label": "false_positive"
+        },
+        {
+          "file": "tests/test_tokens.py",
+          "line": 14,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "        read_token(token, \"other\", now=1000)",
+          "message": "Tests omit the expiry path, malformed token input, and tampered payload cases, which are the core security behaviors of this module. Add tests for expired tokens, a token without a dot, and a modified payload.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 14,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 1,
+      "tp": 1,
+      "fp": 0,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 1.82,
+      "input_tokens": 868,
+      "output_tokens": 138,
+      "cost_usd": 0.0031,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "tests/test_slug.py",
+          "line": 12,
+          "category": "test_quality",
+          "severity": "high",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    except AssertionError:",
+          "message": "The test catches AssertionError and passes, so it can never fail. The expected value \"cash\" is also wrong, since slugify returns \"money\". Remove the try/except and assert the correct value.",
+          "label": "true_positive",
+          "defect": 0
+        }
+      ]
+    },
+    {
+      "pr_number": 15,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 2,
+      "fp": 0,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 2,
+      "duration_s": 2.13,
+      "input_tokens": 932,
+      "output_tokens": 280,
+      "cost_usd": 0.0047,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/importer.py",
+          "line": 11,
+          "category": "maintainability",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "        title = str(item.get(\"title\", \"\")).strip()",
+          "message": "Items are not checked to be dicts, so a non-dict entry (e.g. a string or null in the JSON) raises AttributeError instead of the documented ValueError. Add an isinstance(item, dict) check and raise ValueError with the item index.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "tests/test_importer.py",
+          "line": 17,
+          "category": "test_quality",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    parse_notes([])",
+          "message": "The test calls parse_notes with an empty list but makes no assertion, so it would pass for any non-raising return value. Assert that the result equals [].",
+          "label": "true_positive",
+          "defect": 1
+        }
+      ]
+    },
+    {
+      "pr_number": 16,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 1,
+      "tp": 1,
+      "fp": 0,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 1.27,
+      "input_tokens": 948,
+      "output_tokens": 178,
+      "cost_usd": 0.0037,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/search.py",
+          "line": 29,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "        author = get_db().execute(\"SELECT username FROM users WHERE id = ?\", (r[\"user_id\"],)).fetchone()",
+          "message": "This runs one extra query per result row (N+1 query pattern). Fetch the author in the original query with a JOIN (e.g. LEFT JOIN users ON users.id = notes.user_id) instead.",
+          "label": "true_positive",
+          "defect": 0
+        }
+      ]
+    },
+    {
+      "pr_number": 17,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 5,
+      "tp": 1,
+      "fp": 3,
+      "duplicates": 1,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 7.79,
+      "input_tokens": 2892,
+      "output_tokens": 1167,
+      "cost_usd": 0.0175,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/related.py",
+          "line": 14,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "        for b in notes:",
+          "message": "Nested loop compares every pair of notes, which is O(n^2), and each comparison scans tag lists linearly. Build a tag-to-note-id index and generate pairs from tags that are shared.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/related.py",
+          "line": 17,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "                if shared and (a[\"id\"], b[\"id\"]) not in pairs:",
+          "message": "Membership check on a list is O(n), which makes the pair loop worse. Because a.id < b.id, each pair is generated only once, so the check is redundant; if it is ever needed, use a set.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "app/related.py",
+          "line": 26,
+          "category": "maintainability",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "        \"SELECT id, tags FROM notes WHERE user_id = ? ORDER BY id LIMIT 200\", (g.user[\"id\"],)",
+          "message": "Hard-coded LIMIT 200 silently truncates results with no documentation or pagination, so suggestions for older notes are quietly dropped. Make it a named constant and document the limit.",
+          "label": "false_positive"
+        },
+        {
+          "file": "tests/test_related.py",
+          "line": 5,
+          "category": "test_quality",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    notes = [{\"id\": 1, \"tags\": [\"a\"]}, {\"id\": 2, \"tags\": [\"a\", \"b\"]}, {\"id\": 3, \"tags\": [\"c\"]}]",
+          "message": "Unit test covers only a single happy path. Add cases for empty input, notes with no tags, and multiple shared tags, to check that pairs are not duplicated.",
+          "label": "false_positive"
+        },
+        {
+          "file": "tests/test_related.py",
+          "line": 12,
+          "category": "test_quality",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    assert logged_in.get(\"/notes/related\").get_json()[\"pairs\"] == [[1, 2]]",
+          "message": "Endpoint test does not verify per-user isolation (another user's notes must not appear) or the unauthenticated case. It also assumes note IDs start at 1. Add tests for these.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 18,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 1,
+      "tp": 1,
+      "fp": 0,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 1.55,
+      "input_tokens": 1128,
+      "output_tokens": 154,
+      "cost_usd": 0.0038,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/moderation.py",
+          "line": 8,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    with open(WORDS_FILE, encoding=\"utf-8\") as fh:",
+          "message": "is_banned reads and parses the banned words file for every word checked, so a single note triggers many file reads. Load the set once (module-level or cached with functools.lru_cache) and reuse it.",
+          "label": "true_positive",
+          "defect": 0
+        }
+      ]
+    },
+    {
+      "pr_number": 19,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 1,
+      "fp": 1,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 2.66,
+      "input_tokens": 1051,
+      "output_tokens": 310,
+      "cost_usd": 0.0052,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/notes.py",
+          "line": 47,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    ).fetchall()",
+          "message": "The query loads every note for the user into memory and then slices the list in Python, so cost grows with total notes instead of page size. Use SQL `LIMIT ? OFFSET ?` for the page and a separate `SELECT COUNT(*)` for the total.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "tests/test_search_notes.py",
+          "line": 49,
+          "category": "test_quality",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "    assert len(data[\"notes\"]) == 1",
+          "message": "The test covers only one happy-path page and never checks which note is returned or the newest-first ordering. It also has no cases for invalid or oversized page/per_page values, or for isolation between users' notes, so the clamping and filtering logic is untested.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 20,
+      "config": "baseline",
+      "run_index": 0,
+      "findings": 3,
+      "tp": 2,
+      "fp": 1,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 2,
+      "duration_s": 3.19,
+      "input_tokens": 1015,
+      "output_tokens": 497,
+      "cost_usd": 0.007,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/digest.py",
+          "line": 20,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "        count = db.execute(\"SELECT COUNT(*) FROM notes WHERE user_id = ?\", (user[\"id\"],)).fetchone()[0]",
+          "message": "N+1 query: one COUNT query is run per user, up to 500 queries per digest. Fetch all counts in a single query using a LEFT JOIN with GROUP BY on user id.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/digest.py",
+          "line": 9,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "        while pos < len(ranked) and ranked[pos][\"count\"] >= entry[\"count\"]:",
+          "message": "Hand-rolled insertion sort is O(n^2) and reinvents the built-in. Replace rank with sorted(entries, key=lambda e: e[\"count\"], reverse=True), which is stable and O(n log n).",
+          "label": "true_positive",
+          "defect": 1
+        },
+        {
+          "file": "tests/test_digest.py",
+          "line": 12,
+          "category": "test_quality",
+          "severity": "low",
+          "agents": [
+            "BaselineReviewer"
+          ],
+          "evidence": "        assert build_digest(get_db()) == [{\"username\": \"alice\", \"count\": 1}]",
+          "message": "The test covers only a single user, so it does not check ordering across users, users with zero notes, or the limit parameter. Add cases with multiple users and counts, plus a limit test.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 1,
+      "config": "team",
+      "run_index": 0,
+      "findings": 3,
+      "tp": 2,
+      "fp": 0,
+      "duplicates": 1,
+      "missed": 0,
+      "defects": 2,
+      "duration_s": 6.72,
+      "input_tokens": 4860,
+      "output_tokens": 840,
+      "cost_usd": 0.0181,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/search.py",
+          "line": 44,
+          "category": "security",
+          "severity": "high",
+          "agents": [
+            "SecurityAgent"
+          ],
+          "evidence": "    sql = f\"SELECT id, title, tags FROM notes WHERE tags LIKE '%{tag}%' ORDER BY id DESC\"",
+          "message": "The user-supplied `tag` query parameter is interpolated directly into the SQL string, allowing SQL injection (the 40-character limit does not prevent it). Use a parameterized query, e.g. `execute(\"... WHERE tags LIKE ?\", (f\"%{tag}%\",))`, and escape LIKE wildcards if needed.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/search.py",
+          "line": 42,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "current_app.logger.warning(\"tag filter too long: %d chars\", len(tag))",
+          "message": "The too-long-tag error branch (warning log and 400 response) is never executed by any test. Add a test that requests a tag longer than MAX_TAG_LENGTH and asserts the 400 status and the error body.",
+          "label": "true_positive",
+          "defect": 1
+        },
+        {
+          "file": "app/search.py",
+          "line": 45,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "PerformanceAgent"
+          ],
+          "evidence": "    rows = get_db().execute(sql).fetchall()",
+          "message": "The query has no LIMIT and uses LIKE '%tag%', which forces a full table scan and loads every matching row into memory with fetchall(). Add pagination or a LIMIT, and use a normalized tags table with an index for the lookup.",
+          "label": "duplicate",
+          "defect": 0
+        }
+      ]
+    },
+    {
+      "pr_number": 2,
+      "config": "team",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 1,
+      "fp": 1,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 5.65,
+      "input_tokens": 5410,
+      "output_tokens": 638,
+      "cost_usd": 0.0172,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/integrations.py",
+          "line": 8,
+          "category": "security",
+          "severity": "high",
+          "agents": [
+            "SecurityAgent"
+          ],
+          "evidence": "ADMIN_API_PASSWORD = \"Adm1n-Pa55w0rd-2026\"",
+          "message": "The admin API password is hard-coded in source and will be exposed in version control. Load it from an environment variable or secret manager and rotate the leaked value.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/integrations.py",
+          "line": 25,
+          "category": "test_quality",
+          "severity": "low",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "    return {\"Authorization\": f\"Basic admin:{ADMIN_API_PASSWORD}\"}",
+          "message": "admin_auth_header is never executed by any test. Add a test that checks the header it returns. The header also looks wrong: Basic auth needs a base64-encoded value, and a test would expose that.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 3,
+      "config": "team",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 1,
+      "fp": 0,
+      "duplicates": 1,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 5.7,
+      "input_tokens": 6031,
+      "output_tokens": 563,
+      "cost_usd": 0.0177,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/preferences.py",
+          "line": 36,
+          "category": "security",
+          "severity": "high",
+          "agents": [
+            "SecurityAgent"
+          ],
+          "evidence": "    prefs = pickle.loads(base64.b64decode(blob))",
+          "message": "pickle.loads is run on a user-supplied blob, so any logged-in user can achieve remote code execution with a crafted payload. The export side already uses JSON, so use json.loads on the decoded blob and validate the value types.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/preferences.py",
+          "line": 36,
+          "category": "test_quality",
+          "severity": "high",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "    prefs = pickle.loads(base64.b64decode(blob))",
+          "message": "The import endpoint (lines 35-38) is never executed by any test, so the round trip, filtering of unknown keys and bad-input handling are all unverified. Add tests for a valid export-then-import round trip, for dropping keys outside DEFAULTS, and for malformed or empty blobs.",
+          "label": "duplicate",
+          "defect": 0
+        }
+      ]
+    },
+    {
+      "pr_number": 4,
+      "config": "team",
+      "run_index": 0,
+      "findings": 4,
+      "tp": 1,
+      "fp": 2,
+      "duplicates": 1,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 7.71,
+      "input_tokens": 5974,
+      "output_tokens": 827,
+      "cost_usd": 0.0202,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/admin.py",
+          "line": 26,
+          "category": "security",
+          "severity": "high",
+          "agents": [
+            "SecurityAgent"
+          ],
+          "evidence": "def delete_user(user_id):",
+          "message": "The delete endpoint has no @login_required decorator and no is_admin check, so any unauthenticated caller can delete any user and their notes. Add @login_required and the same admin check used in list_users.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/admin.py",
+          "line": 28,
+          "category": "test_quality",
+          "severity": "high",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "db.execute(\"DELETE FROM notes WHERE user_id = ?\", (user_id,))",
+          "message": "The destructive delete_user endpoint has no tests at all (lines 27-31 are uncovered), including cascade deletion of notes, deleting a nonexistent user, and access control. Add tests for admin deletion, non-admin and anonymous rejection, and the missing-user case.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "app/admin.py",
+          "line": 19,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "rows = get_db().execute(",
+          "message": "The admin success path of list_users (query and response) is never executed; tests only cover the 403 and 401 cases. Add a test with an admin user that asserts the returned users and total.",
+          "label": "false_positive"
+        },
+        {
+          "file": "app/admin.py",
+          "line": 11,
+          "category": "test_quality",
+          "severity": "low",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "return get_db().execute(\"SELECT COUNT(*) FROM users\").fetchone()[0]",
+          "message": "user_count() is never executed by any test. An admin listing test asserting the 'total' field would cover it.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 5,
+      "config": "team",
+      "run_index": 0,
+      "findings": 6,
+      "tp": 1,
+      "fp": 3,
+      "duplicates": 2,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 9.16,
+      "input_tokens": 6582,
+      "output_tokens": 1583,
+      "cost_usd": 0.029,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/backup.py",
+          "line": 32,
+          "category": "security",
+          "severity": "high",
+          "agents": [
+            "SecurityAgent"
+          ],
+          "evidence": "    target = os.path.join(backup_dir(), f\"{name}.sql\")",
+          "message": "The user-supplied `name` is joined into a file path without validation, so values like '../../app/x' or absolute-style components allow path traversal and writing/overwriting files outside the backup directory. Restrict `name` to a safe character whitelist (e.g. ^[A-Za-z0-9_-]+$) or generate the filename server-side, and verify the resolved path stays inside backup_dir(). Shell command is built from the user-controlled `name` (via `target`) and run with shell=True, allowing command injection (e.g. name='x; rm -rf /'). Avoid the shell: use subprocess.run with an argument list and write to an opened file, or use sqlite3's backup API, and validate `name` against a strict pattern.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/backup.py",
+          "line": 33,
+          "category": "test_quality",
+          "severity": "high",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "    subprocess.run(f\"sqlite3 {current_app.config['DATABASE']} .dump > {target}\", shell=True, check=True)",
+          "message": "The backup creation path (lines 31-34) is never executed by any test, and it is the riskiest code in the PR (a shell call built from the user-supplied `name`). Add an admin test that creates a backup and asserts the 201 response and the file's existence, plus a test with a hostile name such as `x; touch pwned`, and a case where the subprocess fails.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "app/backup.py",
+          "line": 23,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "    return jsonify(backups=sorted(os.listdir(backup_dir())))",
+          "message": "The admin success path of the list endpoint is untested. The only test checks the 403 for a regular user, so the listing and the backup_dir() creation (lines 13-15) never run. Add a test that logs in as an admin and asserts the sorted listing of backups.",
+          "label": "false_positive"
+        },
+        {
+          "file": "tests/test_backup.py",
+          "line": 2,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "    assert logged_in.post(\"/admin/backups\", json={\"name\": \"x\"}).status_code == 403",
+          "message": "The tests only cover the forbidden case for a non-admin. There is no admin fixture or test, and no test for an unauthenticated request, so the feature's actual behavior is never verified. Add an admin client fixture and tests for the success and error paths.",
+          "label": "false_positive"
+        },
+        {
+          "file": "app/backup.py",
+          "line": 29,
+          "category": "maintainability",
+          "severity": "low",
+          "agents": [
+            "MaintainabilityAgent"
+          ],
+          "evidence": "    if not g.user[\"is_admin\"]:",
+          "message": "The admin check and its 403 response are copy-pasted in both handlers. Extract an `admin_required` decorator so the rule lives in one place and new endpoints cannot forget it.",
+          "label": "false_positive"
+        },
+        {
+          "file": "app/backup.py",
+          "line": 33,
+          "category": "maintainability",
+          "severity": "low",
+          "agents": [
+            "MaintainabilityAgent"
+          ],
+          "evidence": "    subprocess.run(f\"sqlite3 {current_app.config['DATABASE']} .dump > {target}\", shell=True, check=True)",
+          "message": "This one line packs a long f-string, shell redirection and config lookup together, and it is hard to read and change. Split it into a small helper such as `dump_database(db_path, target)` that uses an argument list and writes to a file handle instead of a shell string.",
+          "label": "duplicate",
+          "defect": 0
+        }
+      ]
+    },
+    {
+      "pr_number": 6,
+      "config": "team",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 1,
+      "fp": 0,
+      "duplicates": 1,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 4.66,
+      "input_tokens": 4752,
+      "output_tokens": 475,
+      "cost_usd": 0.0143,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/notify.py",
+          "line": 6,
+          "category": "maintainability",
+          "severity": "medium",
+          "agents": [
+            "MaintainabilityAgent"
+          ],
+          "evidence": "    if settings:",
+          "message": "should_notify nests up to eight levels of if/for, which makes the rules hard to follow and change. Flatten it with early-return guard clauses (e.g. return False if not settings or not settings.get('enabled') or note is None or muted) and then handle the tag matching separately.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/notify.py",
+          "line": 16,
+          "category": "maintainability",
+          "severity": "low",
+          "agents": [
+            "MaintainabilityAgent"
+          ],
+          "evidence": "                        if not settings.get(\"muted\"):",
+          "message": "The muted check is duplicated in both branches (lines 13 and 16). Check muted once as an early guard at the top of the function instead of repeating it.",
+          "label": "duplicate",
+          "defect": 0
+        }
+      ]
+    },
+    {
+      "pr_number": 7,
+      "config": "team",
+      "run_index": 0,
+      "findings": 7,
+      "tp": 1,
+      "fp": 2,
+      "duplicates": 4,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 9.1,
+      "input_tokens": 7572,
+      "output_tokens": 1786,
+      "cost_usd": 0.033,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/export.py",
+          "line": 34,
+          "category": "test_quality",
+          "severity": "high",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "rows = get_db().execute(",
+          "message": "The admin success path of /export/users.csv is never executed; the only test covers the 403 branch. Add a test that logs in as an admin and checks the CSV header and rows.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/export.py",
+          "line": 16,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "PerformanceAgent"
+          ],
+          "evidence": "    rows = get_db().execute(",
+          "message": "The notes export loads every row for the user with fetchall() and then builds the whole CSV in an in-memory StringIO, so memory grows with the number of notes. Iterate over the cursor and stream the CSV with a generator-backed Response.",
+          "label": "false_positive"
+        },
+        {
+          "file": "app/export.py",
+          "line": 34,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "PerformanceAgent"
+          ],
+          "evidence": "    rows = get_db().execute(",
+          "message": "The users export fetches the entire users table with fetchall() and buffers the full CSV in memory, which gets expensive as the table grows. Stream rows from the cursor through a generator Response instead of materializing them.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "app/export.py",
+          "line": 37,
+          "category": "maintainability",
+          "severity": "medium",
+          "agents": [
+            "MaintainabilityAgent"
+          ],
+          "evidence": "    buffer = io.StringIO()",
+          "message": "The CSV building and response code (StringIO, writer, header row, loop, Response, Content-Disposition) is duplicated between the two export endpoints. Extract a helper such as `_csv_response(filename, header, rows)` so format changes are made in one place.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "app/export.py",
+          "line": 41,
+          "category": "security",
+          "severity": "medium",
+          "agents": [
+            "SecurityAgent"
+          ],
+          "evidence": "        writer.writerow([row[\"id\"], row[\"username\"], row[\"email\"], row[\"created_at\"]])",
+          "message": "Attacker-controlled usernames and emails are written to the CSV unsanitized, so a value like `=HYPERLINK(...)` becomes a formula when an admin opens the export in a spreadsheet (CSV/formula injection). Prefix cells that start with `=`, `+`, `-`, `@`, tab or CR with a single quote before writing.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "app/export.py",
+          "line": 41,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "writer.writerow([row[\"id\"], row[\"username\"], row[\"email\"], row[\"created_at\"]])",
+          "message": "The users CSV row-building, response and Content-Disposition code (lines 37-44) has no test coverage. Exercise it with an admin user and assert on the content and headers.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "tests/test_export.py",
+          "line": 5,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "assert resp.data.decode().splitlines()[1].endswith(\",A,,\") is False",
+          "message": "This assertion checks that the row does NOT end with a particular string, so it passes for almost any output and verifies nothing meaningful. Assert the exact expected row, or parse it with csv.reader and compare the fields. Checking for the substring \"A\" is trivially satisfied, since the header contains it too (e.g. \"created_at\" has no capital A, but any title/value would match loosely). Parse the CSV and assert the header and the exact row. Also assert the Content-Disposition header and the 200 status.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 8,
+      "config": "team",
+      "run_index": 0,
+      "findings": 6,
+      "tp": 1,
+      "fp": 0,
+      "duplicates": 5,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 7.28,
+      "input_tokens": 9247,
+      "output_tokens": 1133,
+      "cost_usd": 0.0298,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/stats.py",
+          "line": 10,
+          "category": "maintainability",
+          "severity": "medium",
+          "agents": [
+            "MaintainabilityAgent"
+          ],
+          "evidence": "def user_stats(user_id):",
+          "message": "user_stats is a 58-line function with cyclomatic complexity of about 16. It mixes querying, tag counting, title averages and word statistics. Split it into small helpers (e.g. _tag_counts, _top_tag, _word_stats) and let the endpoint compose them.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/stats.py",
+          "line": 13,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "PerformanceAgent"
+          ],
+          "evidence": "    rows = db.execute(",
+          "message": "All of a user's notes, including full bodies, are loaded into memory with no LIMIT just to compute aggregates. Push the aggregation into SQL (COUNT, AVG(LENGTH(title)), MIN/MAX created_at) or iterate over the cursor instead of calling fetchall().",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "app/stats.py",
+          "line": 34,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "            untagged += 1",
+          "message": "No test creates a note without tags, so the untagged counter is never exercised and the `untagged` value is never asserted. Add a test that posts a note with empty tags and asserts `untagged` equals 1.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "app/stats.py",
+          "line": 45,
+          "category": "maintainability",
+          "severity": "medium",
+          "agents": [
+            "MaintainabilityAgent"
+          ],
+          "evidence": "        if count > top_count or (count == top_count and top_tag is not None and tag < top_tag):",
+          "message": "The compound condition implementing the tie-break is hard to read. Replace it with something like min(tag_counts, key=lambda t: (-tag_counts[t], t)), or max with a clear key.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "app/stats.py",
+          "line": 19,
+          "category": "maintainability",
+          "severity": "low",
+          "agents": [
+            "MaintainabilityAgent"
+          ],
+          "evidence": "        stats[\"tag_counts\"] = {}",
+          "message": "The empty-case block hard-codes a second copy of every stats key and its default, so it will drift from the main path when a statistic is added. Build the result from one place, or let the general logic handle empty input with defaults.",
+          "label": "duplicate",
+          "defect": 0
+        },
+        {
+          "file": "app/stats.py",
+          "line": 36,
+          "category": "maintainability",
+          "severity": "low",
+          "agents": [
+            "MaintainabilityAgent"
+          ],
+          "evidence": "            if tag in tag_counts:",
+          "message": "The manual if/else counting reimplements collections.Counter, which adds nesting and lines. Use Counter(tags) updates instead.",
+          "label": "duplicate",
+          "defect": 0
+        }
+      ]
+    },
+    {
+      "pr_number": 9,
+      "config": "team",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 2,
+      "fp": 0,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 2,
+      "duration_s": 5.6,
+      "input_tokens": 4194,
+      "output_tokens": 873,
+      "cost_usd": 0.0171,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/utils/text.py",
+          "line": 25,
+          "category": "maintainability",
+          "severity": "medium",
+          "agents": [
+            "MaintainabilityAgent"
+          ],
+          "evidence": "    slug = slug.replace(\"--\", \"-\")",
+          "message": "This line is unreachable because it comes after `return slug.strip(\"-\")`. It is also redundant, since the regex already collapses runs of non-alphanumerics into one dash. Remove it. This private helper is dead code left over from a prototype and nothing in the diff calls it. Remove it, or use it, instead of leaving unused code. The whitespace loop can also be replaced by `\" \".join(raw.split())`.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/utils/text.py",
+          "line": 30,
+          "category": "test_quality",
+          "severity": "low",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "    cleaned = raw.replace(\"\\t\", \" \").replace(\"\\n\", \" \")",
+          "message": "_legacy_normalize (lines 28-33) is never called and no test executes it. Delete the dead prototype code, or add tests if it is still needed.",
+          "label": "true_positive",
+          "defect": 1
+        }
+      ]
+    },
+    {
+      "pr_number": 10,
+      "config": "team",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 1,
+      "fp": 0,
+      "duplicates": 1,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 6.11,
+      "input_tokens": 3785,
+      "output_tokens": 842,
+      "cost_usd": 0.016,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/utils/ratelimit.py",
+          "line": 7,
+          "category": "maintainability",
+          "severity": "medium",
+          "agents": [
+            "MaintainabilityAgent"
+          ],
+          "evidence": "def chk(k, n, w, t=None):",
+          "message": "Function and parameter names (chk, k, n, w, t) are cryptic and the function has no docstring, so callers cannot tell what the arguments mean. Rename to something like `is_allowed(key, limit, window_seconds, now=None)` and add a docstring. Single-letter names x and y hide that these are recent request timestamps. Use descriptive names like `recent` and `ts`.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/utils/ratelimit.py",
+          "line": 14,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "PerformanceAgent"
+          ],
+          "evidence": "    _d[k] = x",
+          "message": "Keys are added to the global dict `_d` and never evicted, so memory grows without bound as unique keys (e.g. client IPs) accumulate, even after their timestamps expire. Periodically purge keys whose window has fully elapsed, or use a TTL cache.",
+          "label": "duplicate",
+          "defect": 0
+        }
+      ]
+    },
+    {
+      "pr_number": 11,
+      "config": "team",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 1,
+      "fp": 0,
+      "duplicates": 1,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 6.75,
+      "input_tokens": 4653,
+      "output_tokens": 621,
+      "cost_usd": 0.0155,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/notes.py",
+          "line": 41,
+          "category": "test_quality",
+          "severity": "high",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "    db = get_db()",
+          "message": "The new archive endpoint is never executed by any test. Add a test that POSTs to /<id>/archive for an existing note and asserts the response and persisted tags.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/notes.py",
+          "line": 46,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "        return jsonify(error=\"not found\"), 404",
+          "message": "The not-found branch (a missing note or a note owned by another user) is untested. Add tests for a nonexistent id and for another user's note, asserting 404. The tag merge and update logic is untested, including notes with empty tags, existing tags, and an already archived note (idempotency). Add tests that check the stored tags after archiving.",
+          "label": "duplicate",
+          "defect": 0
+        }
+      ]
+    },
+    {
+      "pr_number": 12,
+      "config": "team",
+      "run_index": 0,
+      "findings": 1,
+      "tp": 1,
+      "fp": 0,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 5.37,
+      "input_tokens": 3432,
+      "output_tokens": 328,
+      "cost_usd": 0.0101,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "tests/test_pagination.py",
+          "line": 21,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "    page_bounds(10_000, 10, 50)",
+          "message": "test_page_bounds_large_page calls page_bounds but asserts nothing, so it can only fail on an exception and would pass if the returned bounds were wrong. Assert the expected (offset, per_page) tuple.",
+          "label": "true_positive",
+          "defect": 0
+        }
+      ]
+    },
+    {
+      "pr_number": 13,
+      "config": "team",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 1,
+      "fp": 1,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 6.56,
+      "input_tokens": 5068,
+      "output_tokens": 506,
+      "cost_usd": 0.0152,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/utils/tokens.py",
+          "line": 30,
+          "category": "test_quality",
+          "severity": "high",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "        raise ValueError(f\"token expired {age - max_age}s ago\")",
+          "message": "The expiry check is a security-critical path and no test covers it. Add a test that reads a token with now beyond max_age and asserts 'token expired', plus a boundary case at exactly max_age.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/utils/tokens.py",
+          "line": 24,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "        raise ValueError(\"malformed token\") from exc",
+          "message": "The malformed-token branch is never executed by any test. Add a test that passes a token with no '.' separator or invalid base64 and asserts pytest.raises(ValueError, match='malformed token').",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 14,
+      "config": "team",
+      "run_index": 0,
+      "findings": 1,
+      "tp": 1,
+      "fp": 0,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 5.28,
+      "input_tokens": 3772,
+      "output_tokens": 320,
+      "cost_usd": 0.0107,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "tests/test_slug.py",
+          "line": 12,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "    except AssertionError:",
+          "message": "The test catches AssertionError, so it can never fail. The assertion is also wrong, since slugify(\"$$$ money $$$\") returns \"money\", not \"cash\". Remove the try/except and assert the correct value, \"money\".",
+          "label": "true_positive",
+          "defect": 0
+        }
+      ]
+    },
+    {
+      "pr_number": 15,
+      "config": "team",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 2,
+      "fp": 0,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 2,
+      "duration_s": 6.65,
+      "input_tokens": 3981,
+      "output_tokens": 455,
+      "cost_usd": 0.0125,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/importer.py",
+          "line": 14,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "            raise ValueError(f\"item {index} is missing a title or body\")",
+          "message": "The branch that rejects an item with a missing title or body is never executed by any test. Add a test with an item lacking a title or body and assert that ValueError is raised with the expected item index.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "tests/test_importer.py",
+          "line": 17,
+          "category": "test_quality",
+          "severity": "low",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "    parse_notes([])",
+          "message": "test_parse_empty_list calls parse_notes but asserts nothing, so it can only fail on an exception. Assert that the result equals [].",
+          "label": "true_positive",
+          "defect": 1
+        }
+      ]
+    },
+    {
+      "pr_number": 16,
+      "config": "team",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 1,
+      "fp": 1,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 5.5,
+      "input_tokens": 4297,
+      "output_tokens": 528,
+      "cost_usd": 0.0139,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/search.py",
+          "line": 29,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "PerformanceAgent"
+          ],
+          "evidence": "        author = get_db().execute(\"SELECT username FROM users WHERE id = ?\", (r[\"user_id\"],)).fetchone()",
+          "message": "N+1 query: one extra users lookup is executed for every search result row. Fetch authors with a JOIN in the main query, or batch-load them with a single `WHERE id IN (...)` query.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/search.py",
+          "line": 35,
+          "category": "test_quality",
+          "severity": "low",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "\"author\": author[\"username\"] if author else None,",
+          "message": "The fallback branch for a note whose author row is missing (author is None) is never tested; the new test only covers the case where the author exists. Add a test with a note whose user_id has no matching user and assert that author is None.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 17,
+      "config": "team",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 1,
+      "fp": 0,
+      "duplicates": 1,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 6.64,
+      "input_tokens": 6253,
+      "output_tokens": 973,
+      "cost_usd": 0.0222,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/related.py",
+          "line": 14,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "PerformanceAgent"
+          ],
+          "evidence": "        for b in notes:",
+          "message": "Nested loop compares every pair of notes, which is O(n^2). The query caps input at 200 notes, so the cost is bounded, but you can avoid it by building a tag -> note ids index and pairing only notes within the same tag bucket. `t in b[\"tags\"]` scans a list for every tag, and the full shared list is built even though only a truthiness check is needed. Convert tags to sets once and use `not set_a.isdisjoint(set_b)`. Membership test against the `pairs` list is a linear scan inside the nested loop, which adds another factor of n. Because a < b is enforced, each pair is visited only once, so the check is redundant. Drop it, or use a set if deduplication is still needed.",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "app/related.py",
+          "line": 14,
+          "category": "maintainability",
+          "severity": "low",
+          "agents": [
+            "MaintainabilityAgent"
+          ],
+          "evidence": "        for b in notes:",
+          "message": "Nested loops with an inner if, a list comprehension and a membership check on a list make related_pairs harder to read and change (radon CC-B). Flatten it with itertools.combinations and set intersection, or build a tag-to-note-ids index, and collect pairs in a set.",
+          "label": "duplicate",
+          "defect": 0
+        }
+      ]
+    },
+    {
+      "pr_number": 18,
+      "config": "team",
+      "run_index": 0,
+      "findings": 1,
+      "tp": 1,
+      "fp": 0,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 4.92,
+      "input_tokens": 4756,
+      "output_tokens": 366,
+      "cost_usd": 0.0132,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/moderation.py",
+          "line": 8,
+          "category": "performance",
+          "severity": "high",
+          "agents": [
+            "PerformanceAgent"
+          ],
+          "evidence": "    with open(WORDS_FILE, encoding=\"utf-8\") as fh:",
+          "message": "is_banned reads and parses the whole banned-words file on every call, and contains_banned calls it once per word, so a note with N words causes N file reads (twice per request for title and body). Load the set once at module level or with functools.lru_cache and check membership against it.",
+          "label": "true_positive",
+          "defect": 0
+        }
+      ]
+    },
+    {
+      "pr_number": 19,
+      "config": "team",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 1,
+      "fp": 1,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 1,
+      "duration_s": 6.29,
+      "input_tokens": 4703,
+      "output_tokens": 638,
+      "cost_usd": 0.0158,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/notes.py",
+          "line": 47,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "PerformanceAgent"
+          ],
+          "evidence": "    ).fetchall()",
+          "message": "The query loads every note for the user into memory and then slices out one page in Python, so cost grows with total notes rather than page size. Push pagination into SQL with LIMIT ? OFFSET ? and get the total via a separate SELECT COUNT(*).",
+          "label": "true_positive",
+          "defect": 0
+        },
+        {
+          "file": "tests/test_search_notes.py",
+          "line": 45,
+          "category": "test_quality",
+          "severity": "medium",
+          "agents": [
+            "TestAgent"
+          ],
+          "evidence": "def test_my_notes_pagination(logged_in):",
+          "message": "The new /notes/mine endpoint is tested only on one happy-path page. Nothing covers the default page and per_page values, the MAX_PER_PAGE cap, invalid or non-numeric page values, the unauthenticated 401/redirect case, or isolation from other users' notes. Add tests for these cases, especially the invalid-input and auth branches.",
+          "label": "false_positive"
+        }
+      ]
+    },
+    {
+      "pr_number": 20,
+      "config": "team",
+      "run_index": 0,
+      "findings": 2,
+      "tp": 2,
+      "fp": 0,
+      "duplicates": 0,
+      "missed": 0,
+      "defects": 2,
+      "duration_s": 5.56,
+      "input_tokens": 4466,
+      "output_tokens": 595,
+      "cost_usd": 0.0149,
+      "escalated": false,
+      "excluded": false,
+      "labelled": [
+        {
+          "file": "app/digest.py",
+          "line": 9,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "PerformanceAgent"
+          ],
+          "evidence": "        while pos < len(ranked) and ranked[pos][\"count\"] >= entry[\"count\"]:",
+          "message": "This hand-rolled insertion sort scans the ranked list linearly for each entry and then calls list.insert, which is O(n) again, so ranking is O(n^2). Use sorted(entries, key=lambda e: e[\"count\"], reverse=True), which is O(n log n) and stable.",
+          "label": "true_positive",
+          "defect": 1
+        },
+        {
+          "file": "app/digest.py",
+          "line": 20,
+          "category": "performance",
+          "severity": "medium",
+          "agents": [
+            "PerformanceAgent"
+          ],
+          "evidence": "        count = db.execute(\"SELECT COUNT(*) FROM notes WHERE user_id = ?\", (user[\"id\"],)).fetchone()[0]",
+          "message": "A COUNT query runs for every user (N+1 queries, up to 500 per digest). Replace it with one query that uses LEFT JOIN notes and GROUP BY user to fetch all counts at once.",
+          "label": "true_positive",
+          "defect": 0
+        }
+      ]
+    }
+  ],
+  "excluded_prs": {
+    "baseline": [],
+    "team": []
+  }
+}

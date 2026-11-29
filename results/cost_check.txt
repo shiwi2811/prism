@@ -1,0 +1,14 @@
+API rejected temperature=0.0 for claude-sonnet-5-5; temperature dropped from all calls (Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'temperature: Extra inputs are not permitted'}, 'request_id': 'req_011ChXpkigc9MH8cLYBTSDhg'})
+API rejected temperature=0.0 for claude-sonnet-5-5; temperature dropped from all calls (Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'temperature: Extra inputs are not permitted'}, 'request_id': 'req_011ChXpkioJ2Yt9yiE72Pq87'})
+API rejected temperature=0.0 for claude-sonnet-5-5; temperature dropped from all calls (Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'temperature: Extra inputs are not permitted'}, 'request_id': 'req_011ChXpkixEWH4jSCwEujS4d'})
+PR # 1 team     findings= 3 time=   6.0s tokens=  5696 cost=$0.018 total=$0.02
+PR # 1 baseline findings= 3 time=   3.4s tokens=  1687 cost=$0.008 total=$0.03
+
+Cost check on PR #1:
+  team     input=4852 output=844 cost=$0.0181 time=6.03s
+  baseline input=1141 output=546 cost=$0.0077 time=3.4s
+  spent now: $0.0259; projected for 20 PRs x 1 run: $0.52 (cap $8.00)
+  note: API rejected temperature=0.0 for claude-sonnet-5-5; temperature dropped from all calls (Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'temperature: Extra inputs are not permitted'}, 'request_id': 'req_011ChXpkigc9MH8cLYBTSDhg'})
+  note: API rejected temperature=0.0 for claude-sonnet-5-5; temperature dropped from all calls (Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'temperature: Extra inputs are not permitted'}, 'request_id': 'req_011ChXpkioJ2Yt9yiE72Pq87'})
+  note: API rejected temperature=0.0 for claude-sonnet-5-5; temperature dropped from all calls (Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'temperature: Extra inputs are not permitted'}, 'request_id': 'req_011ChXpkixEWH4jSCwEujS4d'})
+OK: projected spend is under the cap

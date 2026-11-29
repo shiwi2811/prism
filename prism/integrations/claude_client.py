@@ -97,9 +97,11 @@ class ClaudeClient:
                 msg = str(exc).lower()
                 # Decide from what *this* request sent: parallel agents may already have flipped the flag.
                 if "extra_body" in params and "temperature" in msg:
+                    first = self.send_temperature
                     self.send_temperature = False
-                    self._note(f"API rejected temperature={self.temperature} for {self.model}; "
-                               f"temperature dropped from all calls ({redact_text(str(exc))[:200]})")
+                    if first:
+                        self._note(f"API rejected temperature={self.temperature} for {self.model}; "
+                                   f"temperature dropped from all calls ({redact_text(str(exc))[:200]})")
                     attempt -= 1
                     continue
                 if "fallbacks" in params and "fallback" in msg:
