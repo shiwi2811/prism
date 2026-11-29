@@ -310,7 +310,7 @@ Live numbers below come from the 24 real runs on Nov 29, 2026: the PR #1 API run
 | FR-13 | Log every agent action and handoff to JSONL | Met | `test_trace_has_every_agent_action_and_handoff`; the live PR #1 trace has 32 events, including every handoff, tool call, Claude call (with tokens), validation, verifier result and approval |
 | FR-14 | Show the trace as a timeline and allow download | Met | Runs page timeline (live `AppTest`: 32 rows); `GET /runs/{id}/trace?format=jsonl` returned a valid 32-line JSONL attachment |
 | FR-15 | Benchmark team and baseline on 25 PRs, 3 runs each, posting off | Partly met | 20 PRs x 1 run each (design changes 1-2); posting off (`ReadOnlyGitHub`; PRs #2-#20 have 0 reviews) |
-| FR-16 | Compute precision, recall, duplicates, missed; refuse if the key changed | Met | `results/benchmark_report.md`; `test_cli_refuses_when_key_edited`, `test_hash_mismatch_refuses_to_run`; key frozen in commit `23240b3` before any prompt existed |
+| FR-16 | Compute precision, recall, duplicates, missed; refuse if the key changed | Met | `results/benchmark_report.md`; `test_cli_refuses_when_key_edited`, `test_hash_mismatch_refuses_to_run`; key frozen in commit `11222bf` before any prompt existed |
 
 **Quality attribute scenarios**
 
@@ -354,20 +354,20 @@ All work happened on Sunday, Nov 29, 2026. Times are local (EST) from `git log` 
 | Time | Commit / event | What was done |
 |---|---|---|
 | 14:09-14:35 | (before the repo) | `.env` created with the Anthropic key and the fine-grained GitHub token; `gh` and git switched to the college account `shiwi2811`; `git init` with the `shiwi2811/prism` remote |
-| 14:41 | `d2faad9` (prism) | Build plan written at the top of this file |
-| 14:41 | `b1d29bd` (prism) | Repo scaffolded: Python 3.12 venv, pinned `requirements.txt`, `.gitignore` (with `.env`, confirmed by `git check-ignore`), README |
+| 14:41 | `0b0628d` (prism) | Build plan written at the top of this file |
+| 14:41 | `e17c21b` (prism) | Repo scaffolded: Python 3.12 venv, pinned `requirements.txt`, `.gitignore` (with `.env`, confirmed by `git check-ignore`), README |
 | 14:43 | `e014a00` (prism-testbed) | Flask notes app (527 lines with tests, 23 passing tests) pushed to `main` |
 | 14:43-14:48 | 20 branch commits (prism-testbed) | `benchmark/build_testbed.py` pushed 20 seeded branches and opened PRs #1-#20 (every branch's own tests pass) |
-| 14:48 | `23240b3` (prism) | Answer key (24 defects) and its SHA-256 frozen and pushed, **before any agent prompt existed** |
-| 14:50 | `8ae0a57` (prism) | Merge-protection check: GitHub returned 403 to a merge attempt with `GITHUB_TOKEN` (QA-SE-01) |
-| 15:05 | `255fbdf` (prism) | Full pipeline (nine packages, LangGraph workflow, API, console, benchmark) and 65 offline tests, all passing |
+| 14:48 | `11222bf` (prism) | Answer key (24 defects) and its SHA-256 frozen and pushed, **before any agent prompt existed** |
+| 14:50 | `a575469` (prism) | Merge-protection check: GitHub returned 403 to a merge attempt with `GITHUB_TOKEN` (QA-SE-01) |
+| 15:05 | `b9c2deb` (prism) | Full pipeline (nine packages, LangGraph workflow, API, console, benchmark) and 65 offline tests, all passing |
 | 15:05 | `run_cc46ec718851` | First real review of PR #1: ESCALATED because the API rejects `temperature` (problem 7) |
 | 15:06 | `run_8b8a8ae68225` | Second real review of PR #1 after the fix: 3 verified findings in 5.9 s; approved through the API and posted to GitHub as pending review 6104571051 |
 | 15:07 | `run_9d3b04540d59` | Review of PR #16 started from the console form; console pages checked with `AppTest`; invalid-token approval test (HTTP 401, draft kept) |
-| 15:08 | `8971985` (prism) | Fixes from the live run: temperature race, per-agent API errors, console navigation (66 tests) |
+| 15:08 | `e745081` (prism) | Fixes from the live run: temperature race, per-agent API errors, console navigation (66 tests) |
 | 15:10 | cost check | Team + baseline on PR #1: $0.026; projected $0.52 for 20 PRs (cap $8) |
 | 15:12-15:14 | `bench_1795982933` | Full benchmark: 20 PRs x team and baseline, 40 reviews, $0.49 |
-| 15:15 | `d8cddc4` (prism) | Results, final `pytest -v` (66 passed), `pytest.ini`, notes and README |
+| 15:15 | `e84ac7b` (prism) | Results, final `pytest -v` (66 passed), `pytest.ini`, notes and README |
 | after 15:15 | final commit | Timeline and the last design-change rows in this file |
 
 ## 9. How to run
