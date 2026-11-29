@@ -18,11 +18,32 @@ Key settings (from `.env`): `CLAUDE_MODEL=claude-sonnet-5-5`, `CLAUDE_TEMPERATUR
 
 ## 2. Implementation problems
 
-_Filled in as problems happen._
+Only problems that actually happened are listed, in the order they happened.
+
+1. **Python 3.12 was not installed.** *What happened:* `python3.12` was not found on the laptop (only 3.13). *Cause:* the design requires Python 3.12. *Fix:* created the venv with `uv venv --python 3.12 .venv`, which downloaded CPython 3.12.11.
+2. **The SDK has no `temperature` parameter.** *What happened:* the installed Anthropic SDK (`anthropic==2.14.0`) does not accept `temperature` in `messages.create`. *Cause:* current API versions removed sampling parameters from the request schema. *Fix:* `ClaudeClient` sends `temperature` through `extra_body`. If the API rejects it with a 400 mentioning temperature, the client drops it for all later calls and records a note (see problem 7 for what the live API did).
+3. **Static-analysis noise.** *What happened:* the first tool smoke test on PR #1 showed Bandit reporting `B101` (use of `assert`) on every test line and Ruff reporting `PLR2004` (magic numbers) on every test literal. *Cause:* these rules target production code and flood test files. *Fix:* the Bandit adapter runs with `-s B101`, and the Ruff adapter ignores `PLR2004`.
+4. **Trace logging crashed the verify step.** *What happened:* the first workflow test failed with `TypeError: got multiple values for keyword argument 'agent'` inside the `verify` node. *Cause:* the Evidence Verifier's log data contained a key named `agent` (the finding's agent), which collided with the trace emitter's own `agent` argument. *Fix:* the key was renamed to `finding_agent`.
+5. **The conflict rule blocked ordinary approvals.** *What happened:* the approval tests could not approve PR #1's draft because the Aggregator flagged a conflict. *Cause:* the first rule treated any high-severity and low-severity findings within 3 lines (from different agents) as a disagreement, so a high SQL-injection finding on line 44 "conflicted" with a low unbounded-fetch finding on line 45. Those are two different problems, not a disagreement. *Fix:* a conflict now means different agents rating the very same line high vs low (see design change 11).
 
 ## 3. Changes from the original design
 
-_Filled in as changes are made._
+| # | Original design | What changed | Why |
+|---|---|---|---|
+| 1 | 25 seeded benchmark PRs | 20 PRs (24 seeded defects: 5 security, 6 maintainability, 7 test quality, 6 performance) | Time and API budget: one evening to build the test bed and $12 of API credit. |
+| 2 | 3 runs per PR per configuration (150 reviews) | 1 run per PR per configuration (40 reviews) | Budget: the benchmark is capped at $8 (`MAX_BENCH_USD`). OBJ-3 is therefore compared on single runs, not 3-run averages. |
+| 3 | Security agent runs Bandit **and Semgrep** | Bandit only | Semgrep was dropped to save setup time; Bandit covers the seeded security classes (B608 SQL, B602 shell, B301 pickle, B105 hard-coded password). |
+| 4 | Reviews can start from a GitHub Actions trigger (FR-01, UC-01-01 "automatically") | Skipped; reviews start from the console or `POST /reviews` | Out of scope for the deadline; no self-hosted runner was set up. |
+| 5 | Claude model chosen in the proposal | `claude-sonnet-5-5` for all four agents, the Aggregator summary and the baseline | Required by the project brief; cheaper than Opus ($2/$10 per million tokens) so the benchmark fits the budget. |
+| 6 | Performance agent runs "Radon complexity and timing tests" | Radon complexity plus AST heuristics (query inside a loop, nested loops, `in` inside nested loops, `list.insert` in a loop, `open()` inside a function, `fetchall()` on SQL without `LIMIT`) | Timing tests need realistic data volumes that the test bed does not have; static heuristics are deterministic and free. |
+| 7 | Verifier check 4: drop a finding if its `tool_ref` is not confirmed by the tool output | An unconfirmed `tool_ref` is cleared (set to null) and logged as `verifier_tool_unconfirmed`; the finding is kept | The brief lists only three rejection reasons (file, line, evidence). Dropping a real, evidence-backed finding because the model cited the wrong tool code would hurt recall without improving accuracy. |
+| 8 | Domain classes spread over several packages | `Finding`, `Hunk`, `Diff`, `PullRequest`, `DraftReview` and the other Pydantic models live in `prism/domain.py`; `prism/verification/finding.py` re-exports `Finding` | Lower layers (integrations, persistence) must return these models without importing the orchestration layer, which would break the layering rule. |
+| 9 | `Finding` has agent, file, line, category, severity, evidence, tool_ref | Added `message` (the explanation shown in the comment) and `verified` | A review comment needs an explanation; `verified` is in the UC-01-03 class diagram. |
+| 10 | CI status of the PR (FR-02) | Read from GitHub's combined commit status API (`/commits/{sha}/status`); the test bed has no CI, so it reports `none` | The token has Commit statuses: read-only, but not Checks; GitHub Actions results are only visible through the Checks API. |
+| 11 | "Where reviewers disagree about the same line, flag a conflict" | Conflict = two different agents rate the **same line** one `high` and the other `low` | See problem 5. Each specialist owns one category, so a looser rule flagged different problems on neighbouring lines. |
+| 12 | Agents decide which findings are in their category | The Orchestrator sets each finding's `agent` and `category` from the agent that produced it | Each specialist covers exactly one quality dimension; this removes a common source of schema failures. The baseline still chooses categories itself. |
+| 13 | QA-PR-01: traces older than 30 days deleted automatically | Not implemented | Low priority (M, L) and not needed for the demo; recorded as Not met. |
+| 14 | Answer-key line numbers typed by hand | `benchmark/build_testbed.py` finds each defect's lines by searching the pushed branch for anchor strings | Prevents off-by-one errors in the frozen key. |
 
 ## 4. How each package was implemented
 

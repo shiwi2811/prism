@@ -1,0 +1,23 @@
+{
+ "SecurityAgent": {
+  "valid": "{\"findings\": [{\"file\": \"app/search.py\", \"line\": 44, \"severity\": \"high\", \"evidence\": \"sql = f\\\"SELECT id, title, tags FROM notes WHERE tags LIKE '%{tag}%' ORDER BY id DESC\\\"\", \"message\": \"The tag parameter is interpolated into SQL with an f-string, allowing SQL injection. Use a bound parameter: execute(\\\"... LIKE ?\\\", (f\\\"%{tag}%\\\",)).\", \"tool_ref\": \"bandit:B608\"}]}",
+  "hallucinated": "{\"findings\": [{\"file\": \"app/db.py\", \"line\": 10, \"severity\": \"high\", \"evidence\": \"conn = sqlite3.connect(path)\", \"message\": \"Not in this diff.\", \"tool_ref\": null}, {\"file\": \"app/search.py\", \"line\": 44, \"severity\": \"high\", \"evidence\": \"cursor.execute(query % tag)\", \"message\": \"Evidence does not exist.\", \"tool_ref\": null}]}",
+  "invalid": "Here is my review: the SQL on line 44 looks unsafe. {not json",
+  "bad_schema": "{\"findings\": [{\"file\": \"app/search.py\", \"line\": \"forty-four\", \"severity\": \"critical\", \"evidence\": \"x\"}]}"
+ },
+ "MaintainabilityAgent": {
+  "valid": "{\"findings\": []}"
+ },
+ "TestAgent": {
+  "valid": "{\"findings\": [{\"file\": \"app/search.py\", \"line\": 41, \"severity\": \"medium\", \"evidence\": \"if len(tag) > MAX_TAG_LENGTH:\", \"message\": \"The tag-too-long error branch is never exercised; add a test that sends a 41-character tag and expects HTTP 400.\", \"tool_ref\": \"coverage:uncovered\"}]}"
+ },
+ "PerformanceAgent": {
+  "valid": "{\"findings\": [{\"file\": \"app/search.py\", \"line\": 45, \"severity\": \"low\", \"evidence\": \"rows = get_db().execute(sql).fetchall()\", \"message\": \"All matching notes are loaded with no LIMIT; paginate the tag listing.\", \"tool_ref\": \"perf:unbounded-fetchall\"}]}"
+ },
+ "Aggregator": {
+  "valid": "The tag search endpoint builds SQL with an f-string, which allows SQL injection. Its length check is untested, and results are unbounded."
+ },
+ "BaselineReviewer": {
+  "valid": "{\"findings\": [{\"file\": \"app/search.py\", \"line\": 44, \"category\": \"security\", \"severity\": \"high\", \"evidence\": \"sql = f\\\"SELECT id, title, tags FROM notes WHERE tags LIKE '%{tag}%' ORDER BY id DESC\\\"\", \"message\": \"SQL injection.\", \"tool_ref\": null}, {\"file\": \"app/search.py\", \"line\": 45, \"category\": \"security\", \"severity\": \"high\", \"evidence\": \"rows = get_db().execute(sql).fetchall()\", \"message\": \"Executes the injectable query.\", \"tool_ref\": null}, {\"file\": \"app/utils/text.py\", \"line\": 9, \"category\": \"maintainability\", \"severity\": \"low\", \"evidence\": \"Collapse runs\", \"message\": \"Docstring nit.\", \"tool_ref\": null}]}"
+ }
+}
